@@ -16,11 +16,7 @@ class Word_builderController
                 $fileWord = $this->set_resume_medis($request);
             } elseif ($request->berkas == 'resume_medis_ri') {
                 $fileWord = $this->set_resume_medis_ri($request);
-            } /*elseif ($request->berkas == 'pemeriksaan_fisik') {
-                $fileWord = $this->set_pemeriksaan_fisik($request);
-            } elseif ($request->berkas == 'resume_medis_ri') {
-                $fileWord = $this->set_resume_medis_ri($request);
-            } */else {
+            } else {
                 throw new \Exception("Template DOCX belum di setting", 201);
             }
             return $fileWord;
@@ -34,8 +30,6 @@ class Word_builderController
 
     private function set_resume_medis($request)
     {
-        //$this->validasi_resumeMedis($request);
-
         $templatePath = storage_path('app/template/resume_medis.docx');
         if (!file_exists($templatePath)) {
             throw new \Exception("Template DOCX tidak ditemukan: {$templatePath}", 205);
@@ -64,15 +58,14 @@ class Word_builderController
         ];
     }
 
-    private function set_resume_medis_ri($request)
-    {
-        $templatePath = storage_path('app/template/resume_medis.docx');
+    private function set_resume_medis_ri($request) {
+        $templatePath = storage_path('app/template/resume_medis_ri.docx');
         if (!file_exists($templatePath)) {
             throw new \Exception("Template DOCX tidak ditemukan: {$templatePath}", 205);
         }
-        $template = new TemplateProcessor($templatePath);
-        // dataPasien
-        $dataPasien = collect($request->data['pasien']);
+		
+		$template = new TemplateProcessor($templatePath); 
+		$dataPasien = collect($request->data['pasien']);
         // Isi placeholder dengan value dummy
         foreach ($dataPasien as $key => $value) {
             $template->setValue($key, $value);
@@ -93,337 +86,10 @@ class Word_builderController
             "location"  => $outputPath
         ];
     }
-
-    /*private function set_pemeriksaan_fisik($request)
-    {
-        // $this->validasi_resumeMedis($request);
-        $templatePath = storage_path('app/template/pemeriksaan_fisik.docx');
-        if (!file_exists($templatePath)) {
-            throw new \Exception("Template DOCX tidak ditemukan: {$templatePath}", 205);
-        }
-        $template = new TemplateProcessor($templatePath);
-        // dataPasien
-        $dataPasien = collect($request->data['pasien']);
-        foreach ($dataPasien as $key => $value) {
-            $template->setValue($key, $value);
-        }
-
-        // pemeriksaan fisik
-        $dataPemeriksaan = collect($request->data['pemeriksaan_fisik'])->map(fn($v) => $this->xmlSafe($v))->toArray();
-        foreach ($dataPemeriksaan as $key => $value) {
-            $template->setValue($key, $value);
-        }
-
-        // kondisi keluar
-        $kondisiKeluar = collect($request->data['kondisiKeluar'])->map(fn($v) => $this->xmlSafe($v))->toArray();
-        foreach ($kondisiKeluar as $key => $value) {
-            $template->setValue($key, $value);
-        }
-
-        //gambar fisik
-        $gambarPemeriksaan = $request->data['gambarPemeriksaan']['image'];
-        if (!str_starts_with($gambarPemeriksaan, 'data:image')) {
-            throw new \Exception("Format gambar tidak valid", 205);
-        }
-        $imageData = base64_decode(
-            preg_replace('#^data:image/\w+;base64,#i', '', $gambarPemeriksaan)
-        );
-        $tempPath = storage_path('app/temp/gambar.png');
-        file_put_contents($tempPath, $imageData);
-        // $tempPath = public_path('anatomi.png');
-        $template->setImageValue('gambarPemeriksaan', [
-            'path'      => $tempPath,
-            'width'     => (!empty($request->data['gambarPemeriksaan']['width']) ? $request->data['gambarPemeriksaan']['width'] : 1000),
-            'height'    => (!empty($request->data['gambarPemeriksaan']['height']) ? $request->data['gambarPemeriksaan']['height'] : 500),
-            'ratio' => true
-        ]);
-
-        $dataDiagnosa = [];
-        $dataDiagnosa = collect($request->data['diagnosa'])
-            ->map(function ($d) {
-                return [
-                    "diag.prioritas"        => $d['prioritas'],
-                    "diag.diagnosaKerja"    => $d['diagnosa_kerja'],
-                    "diag.diagnosaBanding"  => $d['diagnosa_banding'],
-                ];
-            })
-            ->toArray();
-        $template->cloneRowAndSetValues('diag.prioritas', $dataDiagnosa);
-
-        $template->setValue("nama_dokter", $request->namaDokter);
-        $template->setValue("tanggal", Carbon::now()->translatedFormat('d F Y'));
-        // Lokasi output DOCX
-        $nameFile = "tmp_$request->berkas" . $request->id_berkas . $request->visit_id . time() . ".docx";
-        // $outputPath = storage_path('app/public/'.$nameFile);
-        $outputPath = "/mnt/docxfile/$nameFile";
-        $template->saveAs($outputPath);
-
-        return [
-            "code"      => 200,
-            "message"   => "OK",
-            "file"      => $nameFile,
-            "location"  => $outputPath
-        ];
-    }
-
-    private function set_resep($request)
-    {
-        $this->validasi_resep($request);
-
-        $templatePath = storage_path('app/template/resep.docx');
-        if (!file_exists($templatePath)) {
-            throw new \Exception("Template DOCX tidak ditemukan: {$templatePath}", 205);
-        }
-        $template = new TemplateProcessor($templatePath);
-        // dataPasien
-        $dataPasien = collect($request->data['pasien']);
-        // Isi placeholder dengan value dummy
-        foreach ($dataPasien as $key => $value) {
-            $template->setValue($key, $value);
-        }
-
-        // data resep
-        $dataResep = collect($request->data['resep']);
-        // Isi placeholder dengan value dummy
-        foreach ($dataResep as $key => $value) {
-            $template->setValue($key, $value);
-        }
-
-        if (is_array($request->data['listObat'])) {
-            $dataObat = collect($request->data['listObat'])
-                ->implode("\n");
-            $template->setValue('listObat', $dataObat);
-        } else {
-            $template->setValue('listObat', $request->data['listObat']);
-        }
-
-        if (is_array($request->data['listRacikan'])) {
-            $dataRacikan = collect($request->data['listRacikan'])->implode("\n");
-            $template->setValue('obatRacikan', $dataRacikan);
-        } else {
-            $template->setValue('obatRacikan', $request->data['listRacikan']);
-        }
-
-        $template->setValue("namaDokter", $request->namaDokter);
-        $template->setValue("tanggal", Carbon::now()->translatedFormat('d F Y'));
-        // Lokasi output DOCX
-        $nameFile = "tmp_$request->berkas" . $request->id_berkas . $request->visit_id . ".docx";
-        // $outputPath = storage_path('app/public/'.$nameFile);
-        $outputPath = "/mnt/docxfile/$nameFile";
-        $template->saveAs($outputPath);
-
-        return [
-            "code"      => 200,
-            "message"   => "OK",
-            "file"      => $nameFile,
-            "location"  => $outputPath
-        ];
-    }*/
-
-   /*  private function validasi_resumeMedis($request)
-    {
-        try {
-            $request->validate([
-                // Validasi pasien
-                'data.pasien'                       => 'required|array',
-                'data.pasien.rm'                    => 'required|string',
-                'data.pasien.sep'                   => 'nullable',
-                'data.pasien.nama_pasien'           => 'required|string',
-                'data.pasien.nik'                   => 'required|string',
-                'data.pasien.total_biaya'           => 'required|string',
-                'data.pasien.jenis_perawatan'       => 'required|string',
-                'data.pasien.tgl_masuk'             => 'required|date',
-                'data.pasien.tgl_keluar'            => 'required|date',
-                'data.pasien.jumlah_hari'           => 'required|string',
-                'data.pasien.tgl_lahir'             => 'required|date',
-                'data.pasien.usia'                  => 'nullable',
-                'data.pasien.usia_detail'           => 'nullable',
-                'data.pasien.berat_lahir'           => 'nullable',
-                'data.pasien.jenis_kelamin'         => 'required|string',
-                'data.pasien.anamnesa'              => 'nullable',
-                'data.pasien.cara_pulang'           => 'required|string',
-
-                // diagnosa
-                'data.diagnosa'                     => 'required|array|min:1',
-                'data.diagnosa.*.diagnosa_name'     => 'required|string',
-                //'data.diagnosa.*.kode_im'           => 'required|string',
-                //'data.diagnosa.*.icd10'             => 'required|string',
-                'data.diagnosa.*.kasus'             => 'required|string',
-                'data.diagnosa.*.poli_name'         => 'required|string',
-                'data.diagnosa.*.dokter'            => 'required|string',
-
-                'data.pemeriksaan'                  => 'nullable',
-                'data.terapi'                       => 'nullable',
-            ]);
-        } catch (ValidationException $e) {
-            $errorMessage = $e->validator->errors()->first();
-            throw new \Exception("Validasi gagal: " . $errorMessage, 206);
-        }
-    } */
-
-    /*private function validasi_resep($request)
-    {
-        try {
-            $request->validate([
-                'data.pasien'                       => 'required|array',
-                'data.pasien.norm'                  => 'required|string',
-                'data.pasien.namaPasien'            => 'required|string',
-                'data.pasien.nikPasien'             => 'required|string',
-                'data.pasien.tanggalLahir'          => 'required|date',
-                'data.pasien.alamatPasien'          => 'nullable',
-                'data.pasien.beratBadan'            => 'nullable',
-
-                'data.resep'                        => 'required|array',
-                'data.resep.dokterPelayanan'        => 'required|string',
-                'data.resep.tanggalResep'           => 'required|date',
-                'data.resep.ruang'                  => 'required|string',
-                'data.resep.riwayatAlergi'          => 'required|string',
-                'data.resep.noResep'                => 'required|string',
-
-                'data.pemeriksaan'                  => 'nullable',
-                'data.terapi'                       => 'nullable',
-            ]);
-        } catch (ValidationException $e) {
-            $errorMessage = $e->validator->errors()->first();
-            throw new \Exception("Validasi gagal: " . $errorMessage, 206);
-        }
-    }*/
-
-    
-
-    /* private function prepareTemplate($templatePath)
-    {
-        if (!file_exists($templatePath)) {
-            throw new \Exception("Template DOCX tidak ditemukan: {$templatePath}", 205);
-        }
-
-        $tempDir = storage_path('app/temp');
-        if (!file_exists($tempDir)) {
-            @mkdir($tempDir, 0777, true);
-        }
-        $tempFile = $tempDir . '/tmp_tpl_' . uniqid() . '.docx';
-        copy($templatePath, $tempFile);
-
-        $zip = new \ZipArchive();
-        if ($zip->open($tempFile) === true) {
-            $xml = $zip->getFromName('word/document.xml');
-            if ($xml) {
-                $vars = [
-                    'tglmasuk',
-                    'indikasi',
-                    'pemeriksaanfisik',
-                    'diagnosa',
-                    'tindakan',
-                    'konsultasi',
-                    'alergi',
-                    'hasillab',
-                    'hasilrad',
-                    'keadaan',
-                    'sistol',
-                    'diastol',
-                    'nadi',
-                    'rr',
-                    'suhu',
-                    'carakeluar',
-                    'dpjp_name',
-                    'tanggal',
-                    'nama_pasien',
-                    'rm',
-                    'tgl_lahir',
-                    'nik',
-                ];
-
-                $dom = new \DOMDocument();
-                $prevErrors = libxml_use_internal_errors(true);
-                if ($dom->loadXML($xml)) {
-                    $xpath = new \DOMXPath($dom);
-                    $xpath->registerNamespace('w', 'http://schemas.openxmlformats.org/wordprocessingml/2006/main');
-
-                    $paragraphs = $xpath->query('//w:p');
-                    $modified = false;
-                    foreach ($paragraphs as $p) {
-                        $pText = '';
-                        $tNodes = $xpath->query('.//w:t', $p);
-                        foreach ($tNodes as $t) {
-                            $pText .= $t->nodeValue;
-                        }
-
-                        $hasVar = false;
-                        foreach ($vars as $v) {
-                            if (strpos($pText, '$' . $v) !== false && strpos($pText, '${' . $v . '}') === false) {
-                                $hasVar = true;
-                                break;
-                            }
-                        }
-
-                        if ($hasVar) {
-                            $newText = $pText;
-                            foreach ($vars as $v) {
-                                $newText = preg_replace('/(?<!\{)\$' . preg_quote($v, '/') . '(?!})/', '${' . $v . '}', $newText);
-                            }
-                            $first = true;
-                            foreach ($tNodes as $t) {
-                                if ($first) {
-                                    $t->nodeValue = $newText;
-                                    $first = false;
-                                } else {
-                                    $t->nodeValue = '';
-                                }
-                            }
-                            $modified = true;
-                        }
-                    }
-
-                    if ($modified) {
-                        $zip->addFromString('word/document.xml', $dom->saveXML());
-                    }
-                }
-                libxml_use_internal_errors($prevErrors);
-            }
-            $zip->close();
-        }
-
-        return $tempFile;
-    } */
-
-    /* private function validasi_resumeMedisRI($request)
-    {
-        try {
-            $request->validate([
-                'data.pasien'                   => 'required|array',
-                'data.pasien.rm'                => 'required|string',
-                'data.pasien.nama_pasien'       => 'required|string',
-                'data.pasien.nik'               => 'required|string',
-                'data.pasien.tgl_lahir'         => 'required|string',
-
-                'data.tglmasuk'                 => 'nullable|string',
-                'data.indikasi'                 => 'nullable|string',
-                'data.pemeriksaanfisik'         => 'nullable',
-                'data.diagnosa'                 => 'nullable',
-                'data.tindakan'                 => 'nullable',
-                'data.konsultasi'               => 'nullable',
-                'data.alergi'                   => 'nullable',
-                'data.hasillab'                 => 'nullable',
-                'data.hasilrad'                 => 'nullable',
-                'data.carakeluar'               => 'nullable|string',
-
-                'data.keadaan'                  => 'nullable|string',
-                'data.sistol'                   => 'nullable',
-                'data.diastol'                  => 'nullable',
-                'data.nadi'                     => 'nullable',
-                'data.rr'                       => 'nullable',
-                'data.suhu'                     => 'nullable',
-                'data.tanda_vital'              => 'nullable|array',
-                'data.dpjp_name'                => 'nullable|string',
-            ]);
-        } catch (ValidationException $e) {
-            $errorMessage = $e->validator->errors()->first();
-            throw new \Exception("Validasi gagal: " . $errorMessage, 206);
-        }
-    } */
 
     private function xmlSafe($value)
     {
         return htmlspecialchars((string) $value, ENT_QUOTES | ENT_XML1, 'UTF-8');
     }
 }
+
