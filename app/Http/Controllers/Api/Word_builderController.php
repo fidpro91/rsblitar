@@ -58,7 +58,7 @@ class Word_builderController
         ];
     }
 
-    private function set_resume_medis_ri($request)
+    /*private function set_resume_medis_ri($request)
     {
 
         $templatePath = storage_path('app/template/resume_medis_ri.docx');
@@ -98,9 +98,6 @@ class Word_builderController
         $template->setValue('edukasi', $this->xmlSafe($pasien['edukasi'] ?? '-'));
         $template->setValue('dokumen', $this->xmlSafe($pasien['dokumen'] ?? '-'));
 
-
-
-        // 5. Tanggal & DPJP
         $tanggal = !empty($data['dateout']) ? $data['dateout'] : Carbon::now()->translatedFormat('d F Y');
         $template->setValue('tanggal', $this->xmlSafe($tanggal));
 
@@ -122,9 +119,9 @@ class Word_builderController
             "file"      => $nameFile,
             "location"  => $outputPath
         ];
-    }
+    }*/
 
-    /*private function set_resume_medis_ri($request)
+    private function set_resume_medis_ri($request)
     {
         $templatePath = storage_path('app/template/resume_medis_ri.docx');
         if (!file_exists($templatePath)) {
@@ -153,7 +150,7 @@ class Word_builderController
             "file"      => $nameFile,
             "location"  => $outputPath
         ];
-    }*/
+    }
 
     private function xmlSafe($value)
     {
