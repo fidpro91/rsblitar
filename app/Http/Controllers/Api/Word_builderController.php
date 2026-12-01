@@ -61,7 +61,7 @@ class Word_builderController
     private function set_resume_medis_ri($request)
     {
 
-        $templatePath = storage_path('app/template/resume_medis_ri.docx');
+        $templatePath = storage_path('app/template/resume_medis_ri2999.docx');
         if (!file_exists($templatePath)) {
             throw new \Exception("Template DOCX tidak ditemukan: {$templatePath}", 205);
         }
@@ -73,7 +73,6 @@ class Word_builderController
 
             $data = $request->data;
             $pasien = $data['pasien'] ?? [];
-            //$tandaVital = $data['tanda_vital'] ?? [];
 
             // 1. Data Pasien Header
             $template->setValue('nama_pasien', $this->xmlSafe($pasien['namapasien'] ?? '-'));
