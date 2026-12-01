@@ -73,7 +73,7 @@ class Word_builderController
 
             $data = $request->data;
             $pasien = $data['pasien'] ?? [];
-            throw new \Exception("datapx: {$pasien}", 205);
+            
             // 1. Data Pasien Header
             $template->setValue('nama_pasien', $this->xmlSafe($pasien['namapasien'] ?? '-'));
             $template->setValue('rm', $this->xmlSafe($pasien['norm'] ?? '-'));
