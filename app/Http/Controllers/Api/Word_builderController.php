@@ -54,8 +54,6 @@ class Word_builderController
                 return [
                     "diag.no"         => $i + 1,
                     "diag.nama"       => $d['diagnosa_name'],
-                    //"diag.kode_im"    => $d['kode_im'] ?? Null,
-                    //"diag.kode_icd10" => $d['icd10'] ?? Null,
                     "diag.kasus"      => $d['kasus'],
                     "diag.poli"       => $d['poli_name'],
                     "diag.dokter"     => $d['dokter'],
