@@ -60,20 +60,14 @@ class Word_builderController
 
     private function set_resume_medis_ri($request)
     {
-        return [
-            "code"      => 200,
-            "message"   => "OK",
-            "test"      => $request,
-            //"file"      => $nameFile,
-            //"location"  => $outputPath
-        ];
-        die();
+        
+
         $templatePath = storage_path('app/template/resume_medis_ri.docx');
         if (!file_exists($templatePath)) {
             throw new \Exception("Template DOCX tidak ditemukan: {$templatePath}", 205);
         }
 
-        $template = new TemplateProcessor($templatePath);
+         $template = new TemplateProcessor($templatePath);
         // dataPasien
         $dataPasien = collect($request->data['pasien']);
         // Isi placeholder dengan value dummy
@@ -83,13 +77,22 @@ class Word_builderController
 
         $template->setValue("nama_dokter", $request->namadokter);
         $template->setValue("tanggal", Carbon::now()->translatedFormat('d F Y'));
-        // Lokasi output DOCX
+
         $nameFile = "tmp_$request->berkas" . $request->id_berkas . $request->visit_id . ".docx";
         // $outputPath = storage_path('app/public/'.$nameFile);
-        $outputPath = "/mnt/docxfile/$nameFile";
+        $outputDir = '/mnt/docxfile';
+        // $outputDir = storage_path('app/public/' . $nameFile);
+        if (!file_exists($outputDir)) {
+            @mkdir($outputDir, 0777, true);
+        }
+        $outputPath = "$outputDir/$nameFile";
         $template->saveAs($outputPath);
-
-        
+        return [
+            "code"      => 200,
+            "message"   => "OK",
+            "file"      => $nameFile,
+            "location"  => $outputPath
+        ];
     }
 
     private function xmlSafe($value)
