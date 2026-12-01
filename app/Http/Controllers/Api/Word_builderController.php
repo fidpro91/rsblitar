@@ -60,6 +60,14 @@ class Word_builderController
 
     private function set_resume_medis_ri($request)
     {
+        return [
+            "code"      => 200,
+            "message"   => "OK",
+            "test"      => $request,
+            //"file"      => $nameFile,
+            //"location"  => $outputPath
+        ];
+
         $templatePath = storage_path('app/template/resume_medis_ri.docx');
         if (!file_exists($templatePath)) {
             throw new \Exception("Template DOCX tidak ditemukan: {$templatePath}", 205);
@@ -81,12 +89,7 @@ class Word_builderController
         $outputPath = "/mnt/docxfile/$nameFile";
         $template->saveAs($outputPath);
 
-        return [
-            "code"      => 200,
-            "message"   => "OK",
-            "file"      => $nameFile,
-            "location"  => $outputPath
-        ];
+        
     }
 
     private function xmlSafe($value)
