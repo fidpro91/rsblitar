@@ -60,8 +60,8 @@ class Word_builderController
 
     private function set_resume_medis_ri($request)
     {
+        var_dump($request->data['pasien']); die;
         
-
         $templatePath = storage_path('app/template/resume_medis_ri.docx');
         if (!file_exists($templatePath)) {
             throw new \Exception("Template DOCX tidak ditemukan: {$templatePath}", 205);
