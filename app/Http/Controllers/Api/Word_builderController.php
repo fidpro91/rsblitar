@@ -60,6 +60,79 @@ class Word_builderController
 
     private function set_resume_medis_ri($request)
     {
+
+        $templatePath = storage_path('app/template/resume_medis_ri.docx');
+        if (!file_exists($templatePath)) {
+            throw new \Exception("Template DOCX tidak ditemukan: {$templatePath}", 205);
+        }
+
+        $tempTemplate = $this->prepareTemplate($templatePath);
+
+        try {
+            $template = new TemplateProcessor($tempTemplate);
+
+            $data = $request->data;
+            $pasien = $data['pasien'] ?? [];
+            //$tandaVital = $data['tanda_vital'] ?? [];
+
+            // 1. Data Pasien Header
+            $template->setValue('nama_pasien', $this->xmlSafe($pasien['namapasien'] ?? '-'));
+            $template->setValue('rm', $this->xmlSafe($pasien['norm'] ?? '-'));
+            $template->setValue('tgl_lahir', $this->xmlSafe($pasien['tgllahir'] ?? '-'));
+            $template->setValue('nik', $this->xmlSafe($pasien['nik'] ?? '-'));
+            $template->setValue('alamat', $this->xmlSafe($pasien['alamat'] ?? '-'));
+
+            $template->setValue('datein', $this->xmlSafe($pasien['datein'] ?? '-'));
+            $template->setValue('dateout', $this->xmlSafe($pasien['dateout'] ?? '-'));
+            $template->setValue('keluhanutama', $this->xmlSafe($pasien['keluhanutama'] ?? '-'));
+            $template->setValue('pemeriksaanfisik', $this->xmlSafe($pasien['pemeriksaanfisik'] ?? '-'));
+            $template->setValue('diagnosa', $this->xmlSafe($pasien['diagnosa'] ?? '-'));
+            $template->setValue('tindakan', $this->xmlSafe($pasien['tindakan'] ?? '-'));
+            $template->setValue('terapi', $this->xmlSafe($pasien['terapi'] ?? '-'));
+            
+            $template->setValue('dirumah', $this->xmlSafe($pasien['dirumah'] ?? '-'));
+            $template->setValue('drkonsulan', $this->xmlSafe($pasien['drkonsulan'] ?? '-'));
+            $template->setValue('alergi', $this->xmlSafe($pasien['alergi'] ?? '-'));
+            $template->setValue('laboratorium', $this->xmlSafe($pasien['laboratorium'] ?? '-'));
+            $template->setValue('radiologi', $this->xmlSafe($pasien['radiologi'] ?? '-'));
+            $template->setValue('tindaklanjut', $this->xmlSafe($pasien['tindaklanjut'] ?? '-'));
+            $template->setValue('kondisi', $this->xmlSafe($pasien['kondisi'] ?? '-'));
+            $template->setValue('edukasi', $this->xmlSafe($pasien['edukasi'] ?? '-'));
+            $template->setValue('dokumen', $this->xmlSafe($pasien['dokumen'] ?? '-'));
+
+
+
+            // 5. Tanggal & DPJP
+            $tanggal = !empty($data['dateout']) ? $data['dateout'] : Carbon::now()->translatedFormat('d F Y');
+            $template->setValue('tanggal', $this->xmlSafe($tanggal));
+
+            $template->setValue('nama_dokter', $this->xmlSafe($pasien['namadokter'] ?? '-'));
+
+            // Lokasi output DOCX
+            $nameFile = "tmp_$request->berkas" . $request->id_berkas . $request->visit_id . ".docx";
+            $outputDir = '/mnt/docxfile';
+            // $outputDir = storage_path('app/public/' . $nameFile);
+            if (!file_exists($outputDir)) {
+                @mkdir($outputDir, 0777, true);
+            }
+            $outputPath = "$outputDir/$nameFile";
+            $template->saveAs($outputPath);
+
+            return [
+                "code"      => 200,
+                "message"   => "OK",
+                "file"      => $nameFile,
+                "location"  => $outputPath
+            ];
+        } finally {
+            if (file_exists($tempTemplate)) {
+                @unlink($tempTemplate);
+            }
+        }
+    }
+
+    /*private function set_resume_medis_ri($request)
+    {
         $templatePath = storage_path('app/template/resume_medis_ri.docx');
         if (!file_exists($templatePath)) {
             throw new \Exception("Template DOCX tidak ditemukan: {$templatePath}", 205);
@@ -87,7 +160,7 @@ class Word_builderController
             "file"      => $nameFile,
             "location"  => $outputPath
         ];
-    }
+    }*/
 
     private function xmlSafe($value)
     {
