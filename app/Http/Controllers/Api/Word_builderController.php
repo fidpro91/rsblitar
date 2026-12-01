@@ -67,7 +67,7 @@ class Word_builderController
             //"file"      => $nameFile,
             //"location"  => $outputPath
         ];
-
+        die();
         $templatePath = storage_path('app/template/resume_medis_ri.docx');
         if (!file_exists($templatePath)) {
             throw new \Exception("Template DOCX tidak ditemukan: {$templatePath}", 205);
