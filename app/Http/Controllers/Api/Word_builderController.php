@@ -14,10 +14,6 @@ class Word_builderController
         try {
             if ($request->berkas == 'resume_medis') {
                 $fileWord = $this->set_resume_medis($request);
-            } elseif ($request->berkas == 'resep') {
-                $fileWord = $this->set_resep($request);
-            } elseif ($request->berkas == 'pemeriksaan_fisik') {
-                $fileWord = $this->set_pemeriksaan_fisik($request);
             } elseif ($request->berkas == 'resume_medis_ri') {
                 $fileWord = $this->set_resume_medis_ri($request);
             } else {
@@ -34,8 +30,6 @@ class Word_builderController
 
     private function set_resume_medis($request)
     {
-        //$this->validasi_resumeMedis($request);
-
         $templatePath = storage_path('app/template/resume_medis.docx');
         if (!file_exists($templatePath)) {
             throw new \Exception("Template DOCX tidak ditemukan: {$templatePath}", 205);
@@ -47,58 +41,6 @@ class Word_builderController
         foreach ($dataPasien as $key => $value) {
             $template->setValue($key, $value);
         }
-
-        /*$dataDiagnosa = [];
-        $dataDiagnosa = collect($request->data['diagnosa'])
-            ->map(function ($d, $i) {
-                return [
-                    "diag.no"         => $i + 1,
-                    "diag.nama"       => $d['diagnosa_name'],
-                    "diag.kasus"      => $d['kasus'],
-                    "diag.poli"       => $d['poli_name'],
-                    "diag.dokter"     => $d['dokter'],
-                ];
-            })
-            ->toArray();
-        $template->cloneRowAndSetValues('diag.no', $dataDiagnosa);*/
-
-        /*$dataTindakan = [];
-        if ($request->data['tindakan']) {
-            $dataTindakan = collect($request->data['tindakan'])
-                ->map(function ($d, $i) {
-                    return [
-                        "tind.no"               => $i + 1,
-                        "tind.nama"             => $d['nama'],
-                        //"tind.kode_im"          => $d['kode_im'] ?? Null,
-                        //"tind.kode_icd9"        => $d['kode_icd9'] ?? Null,
-                        "tind.dokter"           => $d['dokter'],
-                    ];
-                })
-                ->toArray();
-            $template->cloneRowAndSetValues('tind.no', $dataTindakan);
-        } else {
-            $template->setValue('tind.no', '');
-            $template->setValue('tind.nama', '');
-            //$template->setValue('tind.kode_im', '');
-            //$template->setValue('tind.kode_icd9', '');
-            $template->setValue('tind.dokter', '');
-        }*/
-
-        /*if (is_array($request->data['pemeriksaan'])) {
-            $dataPemeriksaan = collect($request->data['pemeriksaan'])
-                ->map(fn($v) => "- " . $v)
-                ->implode("\n");
-        } else {
-            $dataPemeriksaan = $request->data['pemeriksaan'];
-        }
-        $template->setValue('pemeriksaan', $dataPemeriksaan);
-
-        if (is_array($request->data['terapi'])) {
-            $dataTerapi = collect($request->data['terapi'])->implode(", ");
-        } else {
-            $dataTerapi = $request->data['terapi'];
-        }
-        $template->setValue('terapi', $dataTerapi);*/
 
         $template->setValue("nama_dokter", $request->namadokter);
         $template->setValue("tanggal", Carbon::now()->translatedFormat('d F Y'));
