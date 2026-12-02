@@ -571,7 +571,7 @@ class Word_builderController
                 'data.pasien.rm'                => 'required|string',
                 'data.pasien.nama_pasien'       => 'required|string',
                 'data.pasien.nik'               => 'required|string',
-                'data.pasien.tgl_lahir'         => 'required|string',
+                'data.pasien.tgl_lahir'         => 'nullable',
 
                 'data.tglmasuk'                 => 'nullable|string',
                 'data.indikasi'                 => 'nullable|string',
