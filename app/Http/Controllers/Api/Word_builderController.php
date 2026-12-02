@@ -336,6 +336,7 @@ class Word_builderController
             $template->setValue('rm', $this->xmlSafe($pasien['rm'] ?? '-'));
             $template->setValue('tgl_lahir', $this->xmlSafe($pasien['tgl_lahir'] ?? '-'));
             $template->setValue('nik', $this->xmlSafe($pasien['nik'] ?? '-'));
+            $template->setValue('alamat', $this->xmlSafe($pasien['alamat'] ?? '-'));
 
             // 2. Data Pelayanan Rawat Inap
             $tglMasuk = $data['tglmasuk'] ?? $data['tgl_masuk'] ?? $pasien['tgl_masuk'] ?? '-';
@@ -508,6 +509,7 @@ class Word_builderController
                     'rm',
                     'tgl_lahir',
                     'nik',
+                    'alamat',
                 ];
 
                 $dom = new \DOMDocument();
@@ -572,6 +574,7 @@ class Word_builderController
                 'data.pasien.nama_pasien'       => 'required|string',
                 'data.pasien.nik'               => 'required|string',
                 'data.pasien.tgl_lahir'         => 'required|string',
+                'data.pasien.alamat'            => 'required|string',
 
                 'data.tglmasuk'                 => 'nullable|string',
                 'data.indikasi'                 => 'nullable|string',
