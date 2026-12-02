@@ -332,13 +332,13 @@ class Word_builderController
             $tandaVital = $data['tanda_vital'] ?? [];
 
             // 1. Data Pasien Header
-            $template->setValue('namapasien', $this->xmlSafe($pasien['namapasien'] ?? '-'));
+            $template->setValue('nama_pasien', $this->xmlSafe($pasien['nama_pasien'] ?? '-'));
             $template->setValue('norm', $this->xmlSafe($pasien['norm'] ?? '-'));
-            $template->setValue('tgllahir', $this->xmlSafe($pasien['tgllahir'] ?? '-'));
+            $template->setValue('tgl_lahir', $this->xmlSafe($pasien['tgl_lahir'] ?? '-'));
             $template->setValue('nik', $this->xmlSafe($pasien['nik'] ?? '-'));
 
             // 2. Data Pelayanan Rawat Inap
-            /*$tglMasuk = $data['tglmasuk'] ?? $data['tgl_masuk'] ?? $pasien['tgl_masuk'] ?? '-';
+            $tglMasuk = $data['tglmasuk'] ?? $data['tgl_masuk'] ?? $pasien['tgl_masuk'] ?? '-';
             $template->setValue('tglmasuk', $this->xmlSafe($tglMasuk));
 
             $indikasi = $data['indikasi'] ?? $data['indikasi_dirawat'] ?? $pasien['anamnesa'] ?? '-';
@@ -443,7 +443,7 @@ class Word_builderController
             $template->setValue('tanggal', $this->xmlSafe($tanggal));
 
             $dpjpName = $data['dpjp_name'] ?? $request->nama ?? $request->nama_dokter ?? '-';
-            $template->setValue('dpjp_name', $this->xmlSafe($dpjpName));*/
+            $template->setValue('dpjp_name', $this->xmlSafe($dpjpName));
 
             // Lokasi output DOCX
             $nameFile = "tmp_$request->berkas" . $request->id_berkas . $request->visit_id . ".docx";
@@ -568,12 +568,12 @@ class Word_builderController
         try {
             $request->validate([
                 'data.pasien'                   => 'required|array',
-                'data.pasien.norm'              => 'required|string',
-                'data.pasien.namapasien'        => 'required|string',
-                'data.pasien.tgllahir'          => 'required|string',
+                'data.pasien.norm'                => 'required|string',
+                'data.pasien.nama_pasien'       => 'required|string',
                 'data.pasien.nik'               => 'required|string',
+                'data.pasien.tgl_lahir'         => 'required|string',
 
-                /*'data.tglmasuk'                 => 'nullable|string',
+                'data.tglmasuk'                 => 'nullable|string',
                 'data.indikasi'                 => 'nullable|string',
                 'data.pemeriksaanfisik'         => 'nullable',
                 'data.diagnosa'                 => 'nullable',
@@ -591,7 +591,7 @@ class Word_builderController
                 'data.rr'                       => 'nullable',
                 'data.suhu'                     => 'nullable',
                 'data.tanda_vital'              => 'nullable|array',
-                'data.dpjp_name'                => 'nullable|string',*/
+                'data.dpjp_name'                => 'nullable|string',
             ]);
         } catch (ValidationException $e) {
             $errorMessage = $e->validator->errors()->first();
