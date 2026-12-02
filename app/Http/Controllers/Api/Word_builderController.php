@@ -315,7 +315,7 @@ class Word_builderController
 
     private function set_resume_medis_ri($request)
     {
-        $this->validasi_resumeMedisRI($request);
+        //$this->validasi_resumeMedisRI($request);
 
         $templatePath = storage_path('app/template/resume_medis_ri.docx');
         if (!file_exists($templatePath)) {
