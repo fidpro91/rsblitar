@@ -315,7 +315,7 @@ class Word_builderController
 
     private function set_resume_medis_ri($request)
     {
-        //$this->validasi_resumeMedisRI($request);
+        $this->validasi_resumeMedisRI($request);
 
         $templatePath = storage_path('app/template/resume_medis_ri.docx');
         if (!file_exists($templatePath)) {
@@ -332,9 +332,9 @@ class Word_builderController
             $tandaVital = $data['tanda_vital'] ?? [];
 
             // 1. Data Pasien Header
-            $template->setValue('namapasien', $this->xmlSafe($pasien['namapasien'] ?? '-'));
-            $template->setValue('norm', $this->xmlSafe($pasien['norm'] ?? '-'));
-            $template->setValue('tgllahir', $this->xmlSafe($pasien['tgllahir'] ?? '-'));
+            $template->setValue('nama_pasien', $this->xmlSafe($pasien['nama_pasien'] ?? '-'));
+            $template->setValue('rm', $this->xmlSafe($pasien['rm'] ?? '-'));
+            $template->setValue('tgl_lahir', $this->xmlSafe($pasien['tgl_lahir'] ?? '-'));
             $template->setValue('nik', $this->xmlSafe($pasien['nik'] ?? '-'));
 
             // 2. Data Pelayanan Rawat Inap
