@@ -30,7 +30,13 @@ class Word_builderController
 
     private function set_resume_medis($request)
     {
-        $templatePath = storage_path('app/template/resume_medis.docx');
+        if($request->berkas == 'resume_medis'){
+            $templatePath = storage_path('app/template/resume_medis.docx');
+        } else {
+            $templatePath = storage_path('app/template/resume_medis_ri.docx');
+        }
+
+        //$templatePath = storage_path('app/template/resume_medis.docx');
         if (!file_exists($templatePath)) {
             throw new \Exception("Template DOCX tidak ditemukan: {$templatePath}", 205);
         }
