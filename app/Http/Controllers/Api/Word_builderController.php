@@ -333,7 +333,7 @@ class Word_builderController
 
             // 1. Data Pasien Header
             $template->setValue('nama_pasien', $this->xmlSafe($pasien['nama_pasien'] ?? '-'));
-            $template->setValue('norm', $this->xmlSafe($pasien['norm'] ?? '-'));
+            $template->setValue('rm', $this->xmlSafe($pasien['rm'] ?? '-'));
             $template->setValue('tgl_lahir', $this->xmlSafe($pasien['tgl_lahir'] ?? '-'));
             $template->setValue('nik', $this->xmlSafe($pasien['nik'] ?? '-'));
 
@@ -568,7 +568,7 @@ class Word_builderController
         try {
             $request->validate([
                 'data.pasien'                   => 'required|array',
-                'data.pasien.norm'                => 'required|string',
+                'data.pasien.rm'                => 'required|string',
                 'data.pasien.nama_pasien'       => 'required|string',
                 'data.pasien.nik'               => 'required|string',
                 'data.pasien.tgl_lahir'         => 'required|string',
