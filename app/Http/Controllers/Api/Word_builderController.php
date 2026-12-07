@@ -35,7 +35,7 @@ class Word_builderController
 
     private function set_resume_medis($request)
     {
-        $this->validasi_resumeMedis($request);
+        //$this->validasi_resumeMedis($request);
 
         $templatePath = storage_path('app/template/resume_medis.docx');
         if (!file_exists($templatePath)) {
@@ -49,31 +49,31 @@ class Word_builderController
             $template->setValue($key, $value);
         }
 
-        $dataDiagnosa = [];
+        /*$dataDiagnosa = [];
         $dataDiagnosa = collect($request->data['diagnosa'])
             ->map(function ($d, $i) {
                 return [
                     "diag.no"         => $i + 1,
                     "diag.nama"       => $d['diagnosa_name'],
-                    "diag.kode_im"    => $d['kode_im'],
-                    "diag.kode_icd10" => $d['icd10'],
+                    //"diag.kode_im"    => $d['kode_im'] ?? Null,
+                    //"diag.kode_icd10" => $d['icd10'] ?? Null,
                     "diag.kasus"      => $d['kasus'],
                     "diag.poli"       => $d['poli_name'],
                     "diag.dokter"     => $d['dokter'],
                 ];
             })
             ->toArray();
-        $template->cloneRowAndSetValues('diag.no', $dataDiagnosa);
+        $template->cloneRowAndSetValues('diag.no', $dataDiagnosa);*/
 
-        $dataTindakan = [];
+        /*$dataTindakan = [];
         if ($request->data['tindakan']) {
             $dataTindakan = collect($request->data['tindakan'])
                 ->map(function ($d, $i) {
                     return [
                         "tind.no"               => $i + 1,
                         "tind.nama"             => $d['nama'],
-                        "tind.kode_im"          => $d['kode_im'],
-                        "tind.kode_icd9"        => $d['kode_icd9'],
+                        //"tind.kode_im"          => $d['kode_im'] ?? Null,
+                        //"tind.kode_icd9"        => $d['kode_icd9'] ?? Null,
                         "tind.dokter"           => $d['dokter'],
                     ];
                 })
@@ -82,12 +82,12 @@ class Word_builderController
         } else {
             $template->setValue('tind.no', '');
             $template->setValue('tind.nama', '');
-            $template->setValue('tind.kode_im', '');
-            $template->setValue('tind.kode_icd9', '');
+            //$template->setValue('tind.kode_im', '');
+            //$template->setValue('tind.kode_icd9', '');
             $template->setValue('tind.dokter', '');
-        }
+        }*/
 
-        if (is_array($request->data['pemeriksaan'])) {
+        /*if (is_array($request->data['pemeriksaan'])) {
             $dataPemeriksaan = collect($request->data['pemeriksaan'])
                 ->map(fn($v) => "- " . $v)
                 ->implode("\n");
@@ -101,9 +101,9 @@ class Word_builderController
         } else {
             $dataTerapi = $request->data['terapi'];
         }
-        $template->setValue('terapi', $dataTerapi);
+        $template->setValue('terapi', $dataTerapi);*/
 
-        $template->setValue("nama_dokter", $request->nama);
+        $template->setValue("nama_dokter", $request->namadokter);
         $template->setValue("tanggal", Carbon::now()->translatedFormat('d F Y'));
         // Lokasi output DOCX
         $nameFile = "tmp_$request->berkas" . $request->id_berkas . $request->visit_id . ".docx";
@@ -271,8 +271,8 @@ class Word_builderController
                 // diagnosa
                 'data.diagnosa'                     => 'required|array|min:1',
                 'data.diagnosa.*.diagnosa_name'     => 'required|string',
-                'data.diagnosa.*.kode_im'           => 'required|string',
-                'data.diagnosa.*.icd10'             => 'required|string',
+                //'data.diagnosa.*.kode_im'           => 'required|string',
+                //'data.diagnosa.*.icd10'             => 'required|string',
                 'data.diagnosa.*.kasus'             => 'required|string',
                 'data.diagnosa.*.poli_name'         => 'required|string',
                 'data.diagnosa.*.dokter'            => 'required|string',
