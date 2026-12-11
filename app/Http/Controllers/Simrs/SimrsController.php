@@ -85,26 +85,26 @@ class SimrsController extends Controller
         }
     }
 
-
     public function getSimrsData($withResponse = true)
     {
-        $start = Carbon::now()->subDays(10)->startOfDay();
-        $end = Carbon::now()->subDays(10)->endOfDay();
+        $date  = Carbon::now()->subDays(10)->toDateString();
+        $start = $date . ' 00:00:00';
+        $end   = $date . ' 23:59:59';
 
         $query = DB::connection('db_simrs')
-            ->table('yanmed.visit as v')
-            ->join('yanmed.services as s', 'v.visit_id', '=', 's.visit_id')
-            ->join('yanmed.patient as px', 'v.px_id', '=', 'px.px_id')
-            ->join('kemkes.patient as p', 'px.px_id', '=', 'p.px_id_simrs')
-            ->join('kemkes.location as lo', 's.unit_id', '=', 'lo.unit_id_simrs')
-            ->join('kemkes.practitioner as pr', 's.par_id', '=', 'pr.par_id')
+            ->table('kemkes.patient as px')
+            ->rightJoin('yanmed.visit as v', 'v.px_id', '=', 'px.px_id_simrs')
+            ->join('yanmed.services as s', 's.visit_id', '=', 'v.visit_id')
             ->join('admin.ms_unit as un', 'un.unit_id', '=', 's.unit_id')
+            ->join('yanmed.patient as px2', 'px2.px_id', '=', 'v.px_id')
+            ->leftJoin('kemkes.location as lo', 'lo.unit_id_simrs', '=', 's.unit_id')
+            ->leftJoin('kemkes.practitioner as pr', 'pr.par_id', '=', 's.par_id')
             ->select(
                 'v.visit_id',
-                'px.px_noktp',
-                'px.px_norm',
-                'px.px_name',
-                'p.patient_id_kemkes',
+                'px2.px_noktp',
+                'v.d_px_norm as px_norm',
+                'v.d_px_name as px_name',
+                'px.patient_id_kemkes',
                 'lo.location_name',
                 'lo.location_id_kemkes as idunitsatset',
                 'pr.practitioner_name as dpjp',
@@ -121,23 +121,21 @@ class SimrsController extends Controller
                 PARTITION BY v.visit_id
                 ORDER BY
                     CASE
-                        WHEN un.unit_type IN (22, 67) THEN 1
-                        WHEN un.unit_type = 23 THEN 2
+                        WHEN s.srv_type = 'RI' THEN 1
+                        WHEN s.before_srv_id = '0' THEN 2
                         ELSE 3
                     END ASC,
-                    s.srv_in DESC,
-                    s.srv_id DESC
+                    s.srv_id ASC
             ) AS urutan
         ")
-            ->where('v.visit_end_date', '>=', $start)
-            ->where('v.visit_end_date', '<=', $end)
-            ->whereIn('un.unit_type', [21, 23, 67, 22, 66])
-            ->where('s.srv_status', '!=', 35)
-            ->where('s.before_srv_id', '=', '0');
+            ->whereBetween('v.d_visit_date', [$start, $end])
+            ->whereNotIn('s.srv_status', [35]);
 
-        $simrsData = DB::connection('db_simrs')->query()
-            ->fromSub($query, 'data_kunjungan')
+        $simrsData = DB::connection('db_simrs')
+            ->query()
+            ->fromSub($query, 'data_visit')
             ->where('urutan', 1)
+            ->orderBy('tgl_kunjung', 'ASC')
             ->get();
 
         if ($withResponse) {

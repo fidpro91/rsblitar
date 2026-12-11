@@ -272,11 +272,7 @@
             </a>
 
             <!-- 2. Satu Sehat (Redirect ke http://localhost:8000/satusehat) -->
-            <a href="http://localhost:8000/satusehat" class="nav-item-custom {{ request()->is('satusehat*') ? 'nav-item-active' : '' }}">
-                <i class="bi bi-heart-pulse fs-5 text-danger"></i> 
-                <span class="flex-grow-1">2. Satu Sehat</span>
-                <i class="bi bi-box-arrow-up-right text-muted" style="font-size: 11px;"></i>
-            </a>
+          
 
             <!-- SECTION SATUSEHAT MODUL -->
             <div class="section-title">SATUSEHAT</div>

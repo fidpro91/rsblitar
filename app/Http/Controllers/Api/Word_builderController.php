@@ -11,6 +11,7 @@ class Word_builderController
 {
     public function generate_word($request)
     {
+        
         try {
             if ($request->berkas == 'resume_medis') {
                 $fileWord = $this->set_resume_medis($request);
