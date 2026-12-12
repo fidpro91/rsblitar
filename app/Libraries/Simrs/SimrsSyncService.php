@@ -114,13 +114,13 @@ class SimrsSyncService
             $connCheck = $this->testConnection();
             if (!$connCheck['success']) {
                 throw new \RuntimeException(
-                    "Koneksi database SIMRS offline/timeout: " . $connCheck['message'] . 
-                    " (Periksa konfigurasi DB_SIMRS_HOST di file .env dan pastikan jaringan LAN RS / VPN aktif)."
+                    "Koneksi database SIMRS offline/timeout: " . $connCheck['message'] .
+                        " (Periksa konfigurasi DB_SIMRS_HOST di file .env dan pastikan jaringan LAN RS / VPN aktif)."
                 );
             }
 
             // 4. Ambil master encounters dasar dari SIMRS
-            $encounters = $this->fetchEncounters($startDate, $endDate, $unitTypes, $limit);
+            $encounters = $this->fetchEncounters($startDate, $endDate, $limit);
 
             if ($encounters->isEmpty()) {
                 $duration = round(microtime(true) - $startExecTime, 2);
@@ -227,7 +227,6 @@ class SimrsSyncService
                 'warnings'         => $warnings,
                 'dry_run'          => $dryRun,
             ];
-
         } catch (\Throwable $e) {
             $duration = round(microtime(true) - $startExecTime, 2);
             $errMsg = $e->getMessage();
@@ -304,26 +303,27 @@ class SimrsSyncService
     |--------------------------------------------------------------------------
     */
 
-    public function fetchEncounters(string $startDate, string $endDate, array $unitTypes = [21, 23, 67], ?int $limit = null)
-    {
-        $start = Carbon::parse($startDate)->startOfDay();
-        $end   = Carbon::parse($endDate)->endOfDay();
+
+
+
+    public function fetchEncounters(string $startDate,string $endDate,?int $limit = null ) {
+        $start = Carbon::parse($startDate)->startOfDay()->toDateTimeString();
+        $end   = Carbon::parse($endDate)->endOfDay()->toDateTimeString();
 
         $query = DB::connection($this->connection)
-            ->table('yanmed.visit as v')
-            ->join('yanmed.services as s', 'v.visit_id', '=', 's.visit_id')
-            ->join('yanmed.patient as px', 'v.px_id', '=', 'px.px_id')
-            ->join('kemkes.patient as p', 'px.px_id', '=', 'p.px_id_simrs')
-            ->join('kemkes.location as lo', 's.unit_id', '=', 'lo.unit_id_simrs')
-            ->join('kemkes.practitioner as pr', 's.par_id', '=', 'pr.par_id')
+            ->table('kemkes.patient as px')
+            ->rightJoin('yanmed.visit as v', 'v.px_id', '=', 'px.px_id_simrs')
+            ->join('yanmed.services as s', 's.visit_id', '=', 'v.visit_id')
             ->join('admin.ms_unit as un', 'un.unit_id', '=', 's.unit_id')
-            ->leftJoin('yanmed.admission as adm', 'adm.visit_id', '=', 'v.visit_id')
+            ->join('yanmed.patient as px2', 'px2.px_id', '=', 'v.px_id')
+            ->leftJoin('kemkes.location as lo', 'lo.unit_id_simrs', '=', 's.unit_id')
+            ->leftJoin('kemkes.practitioner as pr', 'pr.par_id', '=', 's.par_id')
             ->select(
                 'v.visit_id',
-                'px.px_noktp',
-                'px.px_norm',
-                'px.px_name',
-                'p.patient_id_kemkes',
+                'px2.px_noktp',
+                'v.d_px_norm as px_norm',
+                'v.d_px_name as px_name',
+                'px.patient_id_kemkes',
                 'lo.location_name',
                 'lo.location_id_kemkes as idunitsatset',
                 'pr.practitioner_name as dpjp',
@@ -335,19 +335,35 @@ class SimrsSyncService
                 's.srv_type as tipe_kunjungan',
                 's.srv_id'
             )
-            ->where('v.visit_end_date', '>=', $start)
-            ->where('v.visit_end_date', '<=', $end)
-            ->whereIn('un.unit_type', $unitTypes)
-            ->whereNull('adm.admission_id')
-            ->where('s.srv_status', '!=', 35)
-            ->where('before_srv_id', '=', '0');
+            ->selectRaw("
+            ROW_NUMBER() OVER (
+                PARTITION BY v.visit_id
+                ORDER BY
+                    CASE
+                        WHEN s.srv_type = 'RI' THEN 1
+                        WHEN s.before_srv_id = '0' THEN 2
+                        ELSE 3
+                    END ASC,
+                    s.srv_id ASC
+            ) AS urutan
+        ")
+            ->whereBetween('v.d_visit_date', [$start, $end])
+            ->whereNotIn('s.srv_status', [35]);
 
-        if ($limit && $limit > 0) {
-            $query->limit($limit);
+        $simrsData = DB::connection($this->connection)
+            ->query()
+            ->fromSub($query, 'data_visit')
+            ->where('urutan', 1)
+            ->orderBy('tgl_kunjung', 'ASC');
+
+        if ($limit !== null && $limit > 0) {
+            $simrsData->limit($limit);
         }
 
-        return $query->get();
+        return $simrsData->get();
     }
+
+
 
     public function fetchDiagnosis(array $visitIds)
     {
